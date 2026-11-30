@@ -8,7 +8,7 @@
 
 Personal routines are easier to understand when records, context and history stay together. Personal Analytics supports quick daily recording and makes existing data readable through calendars, charts and CSV—without accounts, servers, synchronization or personal scores.
 
-**Version 1.0.2 · personal local release · corrective maintenance.** The interface is in Spanish. This is a Systems and Informatics Engineering portfolio project developed iteratively with AI-assisted coding and automated checks; physical acceptance is reported separately, not inferred from tests.
+**Version 1.0.3 · personal local release · corrective maintenance.** The interface is in Spanish. This is a Systems and Informatics Engineering portfolio project developed iteratively with AI-assisted coding and automated checks; physical acceptance is reported separately, not inferred from tests.
 
 ## Product
 
@@ -80,7 +80,7 @@ npx.cmd expo-doctor
 npx.cmd expo install --check
 ```
 
-On other shells use `npm`/`npx` without `.cmd`. No credentials or private files are needed for these checks. Keep the lockfile; do not run forced audit fixes. The current suite contains **119 tests**. Tests use isolated SQLite fixtures, not personal data. The [quality workflow](.github/workflows/checks.yml) runs these checks on pull requests or manual dispatch. Local results are recorded in [Testing](docs/TESTING.md); a remote CI result is not claimed.
+On other shells use `npm`/`npx` without `.cmd`. No credentials or private files are needed for these checks. Keep the lockfile; do not run forced audit fixes. The current suite contains **124 tests** (119 preserved and five maintenance regressions). Tests use isolated SQLite fixtures, not personal data. The [quality workflow](.github/workflows/checks.yml) runs on pushes to main, pull requests targeting main and manual dispatch. The published 1.0.2 workflow passed all 119 tests; the 1.0.3 workflow has local validation; Actions records results for each published commit. See [Testing](docs/TESTING.md).
 
 ### Android
 
@@ -89,12 +89,12 @@ For local builds install Android Studio/JDK and the SDK components listed in [TE
 ```powershell
 $env:EXPO_PUBLIC_DEMO="0"
 $env:PAA_INTERNAL_TEST="0"
-npm.cmd run android:usb
+# USB QA uses both flags set to 1; see TESTING.
 # Standalone release, JavaScript and resources included:
 npm.cmd run build:apk
 ```
 
-USB development uses Metro. The release APK is generated at `.expo/apk/personal-analytics-normal.apk`; APKs are intentionally not committed. The existing build helper targets Windows/ARM64 and preserves its local signing key. A new checkout can produce its own test-signed build, but **cannot update an existing installation without its compatible signing key**. Never clear storage or uninstall production to bypass a signature mismatch. Use another device/emulator or the isolated QA package.
+USB development uses Metro. The release APK is generated at `.expo/apk/personal-analytics-normal-v1.0.3-release.apk`; APKs are intentionally not committed. The existing build helper targets Windows/ARM64 and preserves its local signing key. A new checkout can produce its own test-signed build, but **cannot update an existing installation without its compatible signing key**. Never clear storage or uninstall production to bypass a signature mismatch. Use another device/emulator or the isolated QA package.
 
 Expo Go and web are supplementary. `npm.cmd run web` starts the preview; SQLite web needs the configured WASM and isolation headers. Browser and Android stores are independent. Native backup/restore acceptance requires Android.
 
@@ -122,3 +122,5 @@ The first command creates a new, independent 90-day SQLite fixture under `.demo/
 ## License
 
 [MIT](LICENSE) © 2026 LuisEQuispe for original contributions. Third-party components retain their own licenses; see [Third-party notices](docs/THIRD_PARTY_NOTICES.md), including the preserved Expo template attribution.
+
+Maintenance changes: [CHANGELOG](CHANGELOG.md).

@@ -1,6 +1,6 @@
-# Third-party notices
+# Third-party notices and license review
 
-Original contributions are licensed under [MIT](../LICENSE), copyright (c) 2026 LuisEQuispe. Third-party components retain their own licenses and attribution requirements. This inventory is based on the committed lockfile and installed package notices, not a legal certification.
+The license of original Personal Analytics contributions is pending owner approval. Third-party terms remain applicable regardless of that decision. This inventory is based on the committed lockfile and installed package notices, not a legal certification.
 
 ## Expo template attribution
 
@@ -48,7 +48,7 @@ The lockfile also includes permissive MIT, ISC, BSD, Apache-2.0, 0BSD, BlueOak, 
 - node-forge declares BSD-3-Clause OR GPL-2.0; review the offered BSD alternative rather than incorrectly labeling the entire project GPL.
 - The interface uses Feather through @expo/vector-icons/react-native-vector-icons. Preserve the packages’ MIT notices and the upstream [Feather MIT notice](https://github.com/feathericons/feather/blob/main/LICENSE). The icon bundle contains other families with their own notices; do not assume every font shares one license. Only the actually used/bundled family was identified here.
 - React Native SVG retains its upstream MIT notice. SQLite licensing/provenance is described by [SQLite](https://www.sqlite.org/copyright.html); the expo-sqlite wrapper has its own package license.
-- Editable brand marks in assets/brand and PNG generation scripts are repository-created assets, not copied from a reference product. No external stock imagery was added. The project license does not grant rights to third-party trademarks.
+- Editable brand marks in assets/brand and PNG generation scripts are repository-created assets, not copied from a reference product. No external stock imagery was added. Original branding rights remain subject to the owner’s project-license decision.
 - Portfolio screenshots are real captures of this application with isolated synthetic records. No personal screenshots, copied product screens or fabricated feature images are included.
 
-Before public binary distribution, review the exact bundled notices (JavaScript, fonts and native libraries), not just npm metadata. Existing locally signed APKs and signing keys are intentionally excluded from the source repository.
+Before public binary distribution, review the exact bundled notices (JavaScript, fonts and native libraries), not just npm metadata. Existing locally signed APKs and signing keys are intentionally excluded from the public source candidate.

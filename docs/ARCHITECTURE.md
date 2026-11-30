@@ -46,7 +46,7 @@ SQLite.defaultDatabaseDirectory nativo Android es ruta absoluta; FileSystem requ
 
 ## Producción y herramientas
 
-com.personalanalytics.app, versión 1.0.2/code 7, misma firma local. EXPO_PUBLIC_DEMO=0: Metro sustituye exclusivamente el generador por una guarda sin acceso a almacenamiento. Sin controles DEMO de producción. Apariencia fuera de negocio, en KV separado por modo; no cambia esquema ni restaura preferencias al reemplazar hábitos.
+com.personalanalytics.app, versión 1.0.3/code 8, misma firma local. EXPO_PUBLIC_DEMO=0: Metro sustituye exclusivamente el generador por una guarda sin acceso a almacenamiento. Sin controles DEMO de producción. Apariencia fuera de negocio, en KV separado por modo; no cambia esquema ni restaura preferencias al reemplazar hábitos.
 
 QA explícita: PAA_INTERNAL_TEST=1 y EXPO_PUBLIC_DEMO=1 genera com.personalanalytics.internaltest, con sandbox/URI propios. Datos/pruebas/fixture reproducible quedan en el repositorio. Builds comparten carpeta nativa: no ejecutar ambos simultáneamente. CNG/config plugins, clave preservada/comparada, sin edición manual nativa. Firma local de prueba, no publicación en tiendas. Recursos editables originales en assets/brand, generación PNG con herramientas Windows existentes.
 
@@ -126,3 +126,9 @@ flowchart TD
 ```
 
 Candidates, preventive copies and previous generations are retained. The pointer is transactionally committed; a later startup validates before recovery rather than silently accepting arbitrary old data. Node interruption tests exercise contracts; device acceptance has separate limits in TESTING.
+
+## Perfiles y conservación interna
+
+La configuración Expo y los scripts debug/release comparten scripts/lib/android-profile.cjs. Solo 0/0 (o valores omitidos) produce com.personalanalytics.app; 1/1 produce com.personalanalytics.internaltest. Las combinaciones incompletas o inválidas fallan antes de CNG/Gradle. El build reconcilia CNG sin --clean, preserva la clave y valida applicationId, versión y el paquete real del APK antes de exportar o instalar. Un bloqueo exclusivo evita builds simultáneos. Un lock de proceso interrumpido requiere revisión manual, no borrado automático.
+
+Los punteros de recuperación solo aceptan generaciones del mismo modo, además de la validación posterior de identidad de cada copia. La política de conservación está en TESTING: no se elimina automáticamente ningún archivo de base, copia o generación. No se añade una interfaz de limpieza sin un inventario fiable de referencias y uso.

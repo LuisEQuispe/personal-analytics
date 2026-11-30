@@ -1,8 +1,8 @@
 # Testing and local development
 
-## Requirements
+## Reproducible checks
 
-Node 24/npm. Android is primary; Expo Go/web are supplementary. All Node tests use isolated fixtures, never personal databases. The suite covers schema 1–6, integrity, schedules, inactivity, current-day corrections, deletion/rollback, analytics/precision/units, CSV, backup/restore/recovery, preferences and production generator exclusion.
+Use Node 24/npm and the committed lockfile. Tests use isolated SQLite fixtures, never personal databases.
 
 ```powershell
 npm.cmd ci
@@ -14,45 +14,73 @@ npx.cmd expo install --check
 npm.cmd audit --json
 ```
 
-Use npm/npx without .cmd on other shells. Audit exits nonzero while the residual advisory remains; do not interpret that as zero vulnerabilities or apply forced fixes.
+The current suite has **124 tests**: all 119 previous tests plus five maintenance regressions covering profile combinations, early failures, stale native/APK identities, same-mode recovery pointers and preventive-copy failures. Coverage includes migrations 1–6, reference integrity, precision, lifecycle/history, independent analytical oracles, CSV, files, recovery and persistence. An independent external review reported 117 passing tests and two packaging checks not run because of its environment; this is distinct from the 119-test GitHub run and current local suite.
 
-## Android builds
+## Native profiles
 
-Use Android Studio's JDK and SDK Platform 37, Build-Tools 37.0.0, NDK 27.1.12297006 and CMake 4.1.2. The existing Windows helper reads JAVA_HOME/ANDROID_HOME or detects standard installation locations; it does not require another developer's paths or key.
+| EXPO_PUBLIC_DEMO | PAA_INTERNAL_TEST | Debug and release package |
+| --- | --- | --- |
+| omitted or 0 | omitted or 0 | com.personalanalytics.app |
+| 1 | 1 | com.personalanalytics.internaltest |
+| inconsistent/invalid | any | Explicit failure before building |
+
+The same contract is used by Expo config and scripts. Production keeps its identifier and signing key; the generator is excluded from its normal bundle. No production selector or fixture seeding is exposed.
+
+## Android tools and builds
+
+Use the existing Android Studio JDK, SDK Platform 37, Build-Tools 37.0.0, NDK 27.1.12297006 and CMake 4.1.2. Helpers read JAVA_HOME/ANDROID_HOME or standard local installations, validate Java/ADB and use process-local environment only. The local build helper targets Windows/ARM64 by default.
 
 ```powershell
-$env:PAA_INTERNAL_TEST="0"
+# Standalone normal release: builds only, never installs.
 $env:EXPO_PUBLIC_DEMO="0"
-npm.cmd run android:usb
+$env:PAA_INTERNAL_TEST="0"
 npm.cmd run build:apk
-# Bundle-only validation, without building or installing an APK:
-npx.cmd expo export --platform android --source-maps --output-dir .expo/validation-android
-npx.cmd expo-modules-autolinking resolve --platform android --json
+# Isolated QA USB development:
+$env:EXPO_PUBLIC_DEMO="1"
+$env:PAA_INTERNAL_TEST="1"
+npm.cmd run android:usb
+# Start Metro in another terminal with the same two flags:
+npm.cmd start
 ```
 
-Debug development uses Metro; release bundles JavaScript/assets. The helper uses a local test signing key, not store distribution credentials. Never update an existing installation without verifying compatible signing and a current verified preventive snapshot. Never uninstall/clear personal storage to work around signature errors.
+USB requires exactly one authorized physical device (ADB state device). No device or a failed command stops the script. Production USB installation also requires PAA_ALLOW_PRODUCTION_INSTALL=1, set explicitly only after a verified current preventive backup. This is not required for a release build that does not install.
 
-## Synthetic evaluation
+Both builds preserve/compare the local signing key and run non-clean Expo CNG before compiling. They verify generated applicationId/version and aapt2's actual APK package/version. They never blindly reuse another profile's native directory. An exclusive .expo/android-build.lock prevents concurrent builds; after a crash, inspect the recorded PID and running Gradle/Node processes before manually removing only a confirmed stale lock. Never use --clean to solve a signing or profile error. Never uninstall or clear production storage.
+
+Versioned artifacts are .expo/apk/personal-analytics-normal-v1.0.3-release.apk and the equivalent internal-test artifact. Existing different artifacts are retained rather than overwritten. Release includes JavaScript/assets and needs no Metro. USB debug requires Metro; Expo Go/web remain supplementary. Build profiles must run sequentially. Verify signatures against the installed/previous APK before an authorized update; a checkout without the original key cannot update that installation.
+
+## Bundle and synthetic data checks
 
 ```powershell
+$env:EXPO_PUBLIC_DEMO="0"
+$env:PAA_INTERNAL_TEST="0"
+npx.cmd expo export --platform android --source-maps --output-dir .expo/validation-android
 npm.cmd run demo:generate -- --end 2026-11-27 --seed 222 --habits 24
 npm.cmd run demo:start
 ```
 
-CLI fixtures are separate files under .demo and reject overwrites. DEMO development uses its own identity, not automatic import of the CLI file. For native QA use PAA_INTERNAL_TEST=1 with EXPO_PUBLIC_DEMO=1, verify the independent package before installation and follow backup validation/confirmation. Never place fictional records in personal storage. Migrations, activities legacy and platform-specific implementations must not be removed merely because they have no direct imports.
+CLI fixtures under .demo reject overwrites; demo:start sets both internal flags only for its child. It does not automatically import the CLI file. Fixtures and snapshots never enter Git. Use a different seed for a new fixture, not deletion of an existing file. QA package/storage, appearance and backup identities stay separate from production.
 
-## Device acceptance limits
+## Backup conservation policy
 
-Screenshots are real Android QA captures with fictional records; see [provenance](screenshots/README.md). Complete TalkBack, enlarged text, all SAF providers, actual space exhaustion, disconnected use of every build and arbitrary physical interruptions are not certified. Native checks and Node assertions are distinct.
+| File class | Conservation rule |
+| --- | --- |
+| Active database, control DB and WAL/SHM/journal companions | Protected; never manually delete or copy an open WAL main file as backup. |
+| Pointer-referenced active and preventive generations | Protected recovery state; do not delete or overwrite. |
+| Original database and earlier generations | Retain. Age or quantity alone never proves irrelevance. |
+| Internal snapshots/preventive copies | Retain; may be the only verified recovery copy. |
+| Imported candidates, rejected/partial copies | Retain if ownership, open handles or recovery relevance cannot be proved. No automatic purge. |
+| User-created external backups | Outside any internal cleanup policy; never deleted automatically. |
+| Isolated test fixtures | Keep outside production. Test teardown only removes the test's exact owned temporary directory. |
 
-## CI
+No backup/data deletion is implemented in this iteration. A manual cleanup would need an exact inventory, known provenance, healthy cold reopen, verified external copy, proof that no active/control/preventive/queued operation references the file, and explicit authorization. Without that evidence, retain it. No arbitrary maximum age/count, no cleanup on startup/error, and no new cleanup UI with unreliable estimates. Monitor available space before restoring and keep trusted external copies; backups lack application-level encryption.
 
-The minimal workflow uses Node 24, npm ci, TypeScript, ESLint and tests. Official actions are SHA-pinned, contents permission is read-only, credentials are not persisted and no custom secrets/deployment are configured. Static validation is local; no GitHub execution or publication has occurred.
+Cancellation before choosing an export directory creates no snapshot. Successful restore retains the old generation/preventive, rejected copies do not replace active data, and failed preventive creation must not close the active connection. Existing tests cover corruption, cancellation, read/write failures, interrupted pointer commits and simulated ENOSPC. They do not certify every physical storage failure or document provider.
 
-## Verified local results
+## CI and acceptance
 
-A clean installation from the lockfile completed with 797 installed/798 audited packages. All 119 tests, TypeScript, ESLint, Expo Doctor (20/20), the SDK 58 dependency check and dependency tree validation passed. The normal Android Hermes bundle exported successfully. Its source map excludes the synthetic generator, fingerprint and minimatch. No new APK was compiled or installed. These results apply to the unchanged application source, tests and lockfile.
+The published 1.0.2 [quality run](https://github.com/LuisEQuispe/personal-analytics/actions/runs/46335152790) passed 119 tests, install, types and lint. Updated quality checks run on pushes to main, PRs targeting main and manual dispatch. Actions remain SHA-pinned, read-only and without custom secrets or deployment. Doctor stays a local release check: adding an unpinned network-dependent npx tool to every PR adds little deterministic coverage.
 
-Dependency findings and their runtime scope are documented in [Security](../SECURITY.md). CI configuration has been checked locally; no remote execution result is claimed.
+A separate official CodeQL workflow prepares JavaScript/TypeScript analysis for public repositories, build-mode none, standard queries and job-scoped security-events write. The new workflow and quality changes have local validation; remote results apply only to commits that have actually run. No paid service or extra project dependency is required.
 
-The standalone synthetic-data command was also exercised independently: a 90-day fixture with 24 habits, 937 entries, four archived habits and 31 schedule periods passed integrity_check and foreign_key_check. It included numeric NULLs and zeros, and rerunning migrations on the populated database succeeded.
+Real Android screenshots with fictional records are retained in [screenshots](screenshots/README.md). No new production installation or physical acceptance is claimed. Complete TalkBack navigation, enlarged-text coverage, provider diversity, physical space exhaustion and arbitrary interruptions remain unconfirmed. Node assertions, bundles, native compilation and physical operation are separate evidence categories. See [Security](../SECURITY.md) and [Changelog](../CHANGELOG.md).

@@ -21,3 +21,11 @@ The official [minimatch 11.0.1 fix](https://github.com/isaacs/minimatch/releases
 ## Reporting
 
 Use a hosting platform's private security reporting feature if available. Do not disclose credentials, personal records or exploitable private details in public issues. No dedicated response channel or response-time commitment is provided.
+
+## Build and automation boundaries
+
+Native DEMO builds require EXPO_PUBLIC_DEMO=1 and PAA_INTERNAL_TEST=1 together and always use a separate Android package. Incomplete or contradictory flags fail closed. USB installation into production additionally requires explicit opt-in and a verified preventive backup; signature errors never trigger uninstallation or clearing data.
+
+Quality checks run on main pushes, PRs targeting main and manual dispatch. CodeQL JavaScript/TypeScript analysis is configured separately for public repositories, with security-events write permission scoped to its job and SHA-pinned official actions. Configuration alone is not a clean security verdict; only completed remote runs establish analysis results. The previous published quality run passed 119 tests.
+
+The SDK 58 registry and advisory were rechecked for 1.0.3: Expo 58.1.0 and fingerprint 0.22.0 still require the affected minimatch range. The recorded audit remains three moderate package records, no high/critical. No dependencies were upgraded.

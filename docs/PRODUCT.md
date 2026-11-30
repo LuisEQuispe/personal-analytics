@@ -1,6 +1,6 @@
 # Producto
 
-## Alcance vigente: v1.0.2
+## Alcance vigente: v1.0.3
 
 Aplicación Android para uso cotidiano, mobile-first, offline y privada. Almacenamiento local, costo operativo cero y arquitectura mantenible. Cuatro pestañas: Hoy, Historial, Estadísticas y Gestión; Ajustes independiente.
 
@@ -25,3 +25,5 @@ No se incluyen servidores, cuentas, sincronización, ORM, telemetría, suscripci
 El alcance funcional está cerrado para uso personal. Solo mantenimiento y mejoras justificadas por necesidades reales, con prioridad en defectos comprobados, necesidades reales y actualizaciones de seguridad compatibles.
 
 Contratos técnicos en [ARCHITECTURE.md](ARCHITECTURE.md).
+
+Los builds con datos ficticios requieren el perfil interno completo y nunca utilizan el paquete normal. Esta actualización no cambia las funciones cotidianas ni el esquema 6.

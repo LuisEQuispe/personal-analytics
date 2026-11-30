@@ -8,7 +8,7 @@
 
 Comprender la rutina resulta más sencillo cuando registros, contexto e historial permanecen juntos. Personal Analytics facilita registrar el día y consultar calendarios, gráficos y CSV sin cuentas, servidores, sincronización ni puntuaciones personales.
 
-**Versión 1.0.2 · lanzamiento personal local · mantenimiento correctivo.** La interfaz está en español. Proyecto de portafolio de Ingeniería de Sistemas e Informática desarrollado iterativamente con asistencia de IA y comprobaciones automatizadas; la aceptación física se registra por separado y no se deduce de las pruebas.
+**Versión 1.0.3 · lanzamiento personal local · mantenimiento correctivo.** La interfaz está en español. Proyecto de portafolio de Ingeniería de Sistemas e Informática desarrollado iterativamente con asistencia de IA y comprobaciones automatizadas; la aceptación física se registra por separado y no se deduce de las pruebas.
 
 ## Producto
 
@@ -80,7 +80,7 @@ npx.cmd expo-doctor
 npx.cmd expo install --check
 ```
 
-En otras terminales usa `npm`/`npx` sin `.cmd`. Estas comprobaciones no necesitan credenciales ni archivos privados. Conserva el lockfile y no fuerces correcciones de auditoría. La suite actual contiene **119 pruebas**, con SQLite aislado y sin datos personales. El [workflow de calidad](.github/workflows/checks.yml) ejecuta estas comprobaciones en pull requests o manualmente. Los resultados locales figuran en [Pruebas](docs/TESTING.md); no se afirma una ejecución remota.
+En otras terminales usa `npm`/`npx` sin `.cmd`. Estas comprobaciones no necesitan credenciales ni archivos privados. Conserva el lockfile y no fuerces correcciones de auditoría. La suite actual contiene **124 pruebas** (119 conservadas y cinco regresiones de mantenimiento), con SQLite aislado y sin datos personales. El [workflow de calidad](.github/workflows/checks.yml) se ejecuta con push a main, pull requests dirigidas a main y manualmente. La CI publicada de 1.0.2 aprobó 119 pruebas; la configuración de 1.0.3 se valida localmente hasta el próximo push autorizado. Consulta [Pruebas](docs/TESTING.md).
 
 ### Android
 
@@ -89,12 +89,12 @@ Para compilar localmente instala Android Studio/JDK y los componentes SDK indica
 ```powershell
 $env:EXPO_PUBLIC_DEMO="0"
 $env:PAA_INTERNAL_TEST="0"
-npm.cmd run android:usb
+# QA USB requiere ambas banderas en 1; consulta TESTING.
 # Release independiente, con JavaScript y recursos:
 npm.cmd run build:apk
 ```
 
-El desarrollo USB usa Metro. El release se genera en `.expo/apk/personal-analytics-normal.apk`; los APK no se incluyen en Git. El helper actual está orientado a Windows/ARM64 y conserva su clave local. Una copia nueva puede generar su propia firma de prueba, pero **no actualizar una instalación existente sin su clave de firma compatible**. No desinstales producción ni borres almacenamiento para eludir una incompatibilidad de firma. Utiliza otro dispositivo/emulador o el paquete QA aislado.
+El desarrollo USB usa Metro. El release se genera en `.expo/apk/personal-analytics-normal-v1.0.3-release.apk`; los APK no se incluyen en Git. El helper actual está orientado a Windows/ARM64 y conserva su clave local. Una copia nueva puede generar su propia firma de prueba, pero **no actualizar una instalación existente sin su clave de firma compatible**. No desinstales producción ni borres almacenamiento para eludir una incompatibilidad de firma. Utiliza otro dispositivo/emulador o el paquete QA aislado.
 
 Expo Go y web son complementarios. `npm.cmd run web` inicia la vista previa; SQLite web requiere WASM y las cabeceras de aislamiento configuradas. Navegador y Android tienen almacenamiento independiente. La aceptación de respaldo/restauración nativos requiere Android.
 
@@ -122,3 +122,5 @@ El primer comando crea una base independiente de 90 días en `.demo/`, sin sobre
 ## Licencia
 
 [MIT](LICENSE) © 2026 LuisEQuispe para las contribuciones originales. Los componentes de terceros conservan sus propias licencias; consulta los [avisos de terceros](docs/THIRD_PARTY_NOTICES.md), incluida la atribución original de la plantilla Expo.
+
+Cambios de mantenimiento: [CHANGELOG](CHANGELOG.md).

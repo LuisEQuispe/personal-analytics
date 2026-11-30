@@ -6,7 +6,7 @@ import { BackupIntegrityError } from './recovery-policy';
 export type BackupDatabase = Pick<SQLiteDatabase, 'getAllAsync' | 'getFirstAsync' | 'execAsync' | 'runAsync' | 'withTransactionAsync'>;
 export type BackupIdentity = { mode: 'normal' | 'demo'; target: string };
 export const BACKUP_APP_ID = 0x50414131;
-export const BACKUP_APP_VERSION = '1.0.2';
+export const BACKUP_APP_VERSION = '1.0.3';
 export const BACKUP_META_SQL = `CREATE TABLE app_backup (
   id INTEGER PRIMARY KEY CHECK (id = 1), format INTEGER NOT NULL CHECK (format = 1),
   app TEXT NOT NULL, mode TEXT NOT NULL CHECK (mode IN ('normal', 'demo')),
