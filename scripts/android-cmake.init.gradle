@@ -1,0 +1,19 @@
+// Windows-only build workaround. No generated native or dependency sources are patched.
+// SDK CMake 4.1.2 supplies Ninja 1.12.1, which supports long Windows paths.
+gradle.beforeProject { project ->
+    ['com.android.application', 'com.android.library'].each { pluginId ->
+        project.plugins.withId(pluginId) {
+            project.extensions.getByName('androidComponents').finalizeDsl { android ->
+                if (System.getProperty('os.name').toLowerCase().contains('windows')) {
+                    def sdk = System.getenv('ANDROID_HOME')
+                    def ninja = new File(sdk ?: '', 'cmake/4.1.2/bin/ninja.exe')
+                    if (!ninja.isFile()) throw new GradleException('Install SDK CMake 4.1.2 (Ninja 1.12.1) or review the Windows build workaround.')
+                    def args = android.defaultConfig.externalNativeBuild.cmake.arguments
+                    args.removeAll { it.startsWith('-DCMAKE_OBJECT_PATH_MAX=') || it.startsWith('-DCMAKE_MAKE_PROGRAM=') }
+                    args.add('-DCMAKE_OBJECT_PATH_MAX=240')
+                    args.add('-DCMAKE_MAKE_PROGRAM=' + ninja.absolutePath.replace('\\', '/'))
+                }
+            }
+        }
+    }
+}
