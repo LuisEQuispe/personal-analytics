@@ -80,7 +80,7 @@ npx.cmd expo-doctor
 npx.cmd expo install --check
 ```
 
-En otras terminales usa `npm`/`npx` sin `.cmd`. Estas comprobaciones no necesitan credenciales ni archivos privados. Conserva el lockfile y no fuerces correcciones de auditoría. La suite actual contiene **124 pruebas** (119 conservadas y cinco regresiones de mantenimiento), con SQLite aislado y sin datos personales. El [workflow de calidad](.github/workflows/checks.yml) se ejecuta con push a main, pull requests dirigidas a main y manualmente. La CI publicada de 1.0.2 aprobó 119 pruebas; la configuración de 1.0.3 se valida localmente hasta el próximo push autorizado. Consulta [Pruebas](docs/TESTING.md).
+En otras terminales usa `npm`/`npx` sin `.cmd`. Estas comprobaciones no necesitan credenciales ni archivos privados. Conserva el lockfile y no fuerces correcciones de auditoría. La suite actual contiene **124 pruebas** (119 conservadas y cinco regresiones de mantenimiento), con SQLite aislado y sin datos personales. El [workflow de calidad](.github/workflows/checks.yml) se ejecuta con push a main, pull requests dirigidas a main y manualmente. La [ejecución de calidad de 1.0.3](https://github.com/LuisEQuispe/personal-analytics/actions/runs/46341741233) aprobó 124 pruebas, instalación, tipos y lint. Actions registra los resultados por commit. Consulta [Pruebas](docs/TESTING.md).
 
 ### Android
 

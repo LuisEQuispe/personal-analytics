@@ -25,7 +25,6 @@ function run(command, args, capture = false) {
   if (result.error || result.status !== 0) throw new Error(`Android command failed (${result.status ?? 'launch'}): ${command}. No uninstall or storage reset is performed.`, { cause: result.error ?? new Error(result.stderr || result.stdout || 'No diagnostic output') });
   return result.stdout ?? '';
 }
-const cmd = (command, args) => run('cmd.exe', ['/d', '/c', command, ...args]);
 const adb = (...args) => run(join(sdk, 'platform-tools/adb.exe'), ['-d', ...args], true);
 const digest = path => createHash('sha256').update(readFileSync(path)).digest('hex');
 run(join(java, 'bin/java.exe'), ['-version'], true);
@@ -53,7 +52,10 @@ try {
   const abis = process.env.PAA_ANDROID_ABIS ?? 'arm64-v8a';
   if (!/^(?:arm64-v8a|armeabi-v7a|x86_64|x86)(?:,(?:arm64-v8a|armeabi-v7a|x86_64|x86))*$/.test(abis)) throw new Error('Invalid PAA_ANDROID_ABIS.');
   const tasks = kind === 'release' ? [':app:createBundleReleaseJsAndAssets', '--rerun', ':app:assembleRelease'] : [':app:assembleDebug'];
-  cmd('android\\gradlew.bat', ['-p', 'android', ...tasks, `-PreactNativeArchitectures=${abis}`, '--init-script', '../scripts/android-cmake.init.gradle', '--console=plain']);
+  // Invoke the same wrapper JAR directly: cmd.exe would reinterpret shell characters in paths.
+  run(join(java, 'bin/java.exe'), ['-Xmx64m', '-Xms64m', '-Dorg.gradle.appname=gradlew', '-jar',
+    resolve('android/gradle/wrapper/gradle-wrapper.jar'), '-p', 'android', ...tasks,
+    `-PreactNativeArchitectures=${abis}`, '--init-script', '../scripts/android-cmake.init.gradle', '--console=plain']);
   const apk = resolve(`android/app/build/outputs/apk/${kind}/app-${kind}.apk`);
   profileTools.validateApk(run(join(sdk, 'build-tools/37.0.0/aapt2.exe'), ['dump', 'badging', apk], true), profile, config.version, config.android.versionCode);
   mkdirSync('.expo/apk', { recursive: true });

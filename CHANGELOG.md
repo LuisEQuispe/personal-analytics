@@ -7,6 +7,7 @@
 - Require explicit production USB installation opt-in; preserve versioned APKs and stop on ADB/tool/launch errors.
 - Restrict recovery pointers to their own data mode. Keep all backups/generations; document a conservative, authorization-based retention policy.
 - Add five regression tests, main push/PR CI triggers and a separate SHA-pinned official CodeQL workflow.
+- Invoke the existing Gradle wrapper JAR directly with Java instead of cmd.exe, addressing the first CodeQL environment-path warning without changing the application bundle.
 - Update public documentation after the actual GitHub publication. No business schema or dependency-version changes.
 
 ## 1.0.2
