@@ -16,6 +16,22 @@ const { DEFAULT_DEMO, demoDatabaseName, seedDemo }=await loadDataModule('demo');
 const identity={mode:'normal',target:'personal-analytics.db'};
 const timestamp='2026-11-28T12:00:00.000Z';
 const gen=(kind,n=0)=>`paa-normal-${kind}-v5-2026-11-28T12-00-00.000Z-${n}.db`;
+
+test('maintenance: control pointers reject opposite modes and unsafe paths before any generation opens',async()=>{
+ const {validGeneration}=await loadDataModule('backup-control');const demo=demoDatabaseName(DEFAULT_DEMO);
+ assert.equal(validGeneration(gen('candidate'),identity.target),true);
+ assert.equal(validGeneration(gen('candidate').replace('paa-normal-','paa-demo-'),demo),true);
+ for(const [name,target] of [[gen('candidate'),demo],[gen('preventive').replace('paa-normal-','paa-demo-'),identity.target],['../'+gen('backup'),identity.target],[gen('backup'),'unrecognized.db']])assert.equal(validGeneration(name,target),false);
+ const sql=new DatabaseSync(':memory:');try{await initializeControl(adapt(sql),identity.target);sql.prepare('UPDATE active_generation SET preventive=?').run(gen('preventive').replace('paa-normal-','paa-demo-'));await assert.rejects(readPointer(adapt(sql),identity.target),/inválido/);}finally{sql.close();}
+});
+
+test('maintenance: preventive ENOSPC and pointer read errors cannot close or replace the active database',async()=>{
+ for(const failure of ['read','space']){const events=[];await assert.rejects(restoreGeneration({
+  readPointer:async()=>{events.push('read');if(failure==='read')throw new Error('read failed');return{active:'original',preventive:null};},
+  createPreventive:async()=>{events.push('snapshot');throw new Error('ENOSPC');},
+  closeCurrent:async()=>assert.fail('Active must remain open'),open:async()=>assert.fail('Must not open another generation'),validate:async()=>assert.fail(),close:async()=>assert.fail(),commitPointer:async()=>assert.fail(),publish:()=>assert.fail(),
+ },gen('candidate')));assert.deepEqual(events,failure==='read'?['read']:['read','snapshot']);}
+});
 async function directory(task){const dir=mkdtempSync(join(tmpdir(),'paa-backup-test-'));try{await task(dir);}finally{assert.equal(dirname(resolve(dir)),resolve(tmpdir()));assert.match(basename(dir),/^paa-backup-test-/);rmSync(dir,{recursive:true,force:true,maxRetries:5,retryDelay:20});}}
 async function verify(db,id=identity){const ref=new DatabaseSync(':memory:');try{return await validateBackup(db,adapt(ref),id);}finally{ref.close();}}
 async function fixture(sql,version=6){const db=adapt(sql);await migrateDatabase(db,version);await db.runAsync('INSERT INTO activities(title) VALUES (?)','Ficticia conservada');if(version>=2){await saveCategory(db,'Ficticia');if(version===6){await saveHabit(db,'Medición',1,undefined,127,'2026-11-01',{kind:'quantity',unit:'ml'});await setEntry(db,1,'2026-11-01',false,0);await setEntry(db,1,'2026-11-02',true,12345);}}return db;}

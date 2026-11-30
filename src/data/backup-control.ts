@@ -3,7 +3,10 @@ import type { BackupDatabase } from './backup-validation';
 export type BackupPointer = { active: string; preventive: string | null };
 // Only generated basenames can be read from the control database. No URI/path from imported files.
 export function validGeneration(name: string, original: string) {
-  return name === original || /^paa-(normal|demo)-(candidate|preventive|backup)-v\d+-[0-9TZ.-]+-\d+\.db$/.test(name);
+  const mode = original === 'personal-analytics.db' ? 'normal'
+    : /^personal-analytics-demo-v\d+-\d{8}-\d+-\d+\.db$/.test(original) ? 'demo' : null;
+  if (!mode) return false;
+  return name === original || new RegExp(`^paa-${mode}-(candidate|preventive|backup)-v\\d+-[0-9TZ.-]+-\\d+\\.db$`).test(name);
 }
 export async function initializeControl(db: BackupDatabase, original: string) {
   await db.execAsync(`PRAGMA journal_mode = DELETE; PRAGMA synchronous = FULL;
