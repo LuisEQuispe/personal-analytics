@@ -2,11 +2,12 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { DATABASE_VERSION, migrateDatabase } from './migrations';
 import { BusinessError } from './errors';
 import { BackupIntegrityError } from './recovery-policy';
+import { validateMeasurement, type Measurement } from './measurements';
 
 export type BackupDatabase = Pick<SQLiteDatabase, 'getAllAsync' | 'getFirstAsync' | 'execAsync' | 'runAsync' | 'withTransactionAsync'>;
 export type BackupIdentity = { mode: 'normal' | 'demo'; target: string };
 export const BACKUP_APP_ID = 0x50414131;
-export const BACKUP_APP_VERSION = '1.0.3';
+export const BACKUP_APP_VERSION = '1.0.4';
 export const BACKUP_META_SQL = `CREATE TABLE app_backup (
   id INTEGER PRIMARY KEY CHECK (id = 1), format INTEGER NOT NULL CHECK (format = 1),
   app TEXT NOT NULL, mode TEXT NOT NULL CHECK (mode IN ('normal', 'demo')),
@@ -74,6 +75,11 @@ export async function validateBackup(db: BackupDatabase, reference: BackupDataba
     ON a.habit_id=b.habit_id AND a.id<b.id WHERE a.valid_from<b.valid_until AND b.valid_from<a.valid_until LIMIT 1`)) reject('El respaldo contiene períodos de inactividad solapados.');
   if (version >= 5 && await db.getFirstAsync(`SELECT 1 FROM habit_entries e JOIN habits h ON h.id = e.habit_id
     WHERE e.kind <> h.kind OR e.unit IS NOT h.unit LIMIT 1`)) reject('El respaldo contiene tipos o unidades históricos incompatibles.');
+  if (version >= 7) {
+    for (const item of await db.getAllAsync<Measurement>('SELECT kind, unit FROM habits UNION SELECT kind, unit FROM habit_entries')) {
+      validateMeasurement(item);
+    }
+  }
   if (version >= 2) {
     for (const row of await db.getAllAsync<{ name: string; name_key: string }>('SELECT name, name_key FROM categories')) {
       if (row.name !== row.name.trim().normalize('NFKC') || row.name_key !== row.name.toLowerCase()) reject('Claves de categorías incoherentes.');

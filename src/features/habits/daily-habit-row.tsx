@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Keyboard, Text, TextInput, View } from 'react-native';
 import type { Habit } from '@/data/habits';
 import { BusinessError } from '@/data/errors';
-import { formatValue, parseDuration, parseQuantity, quantityInput, QUANTITY_UNITS } from '@/data/measurements';
+import { formatValue, parseDuration, parseQuantity, quantityInput, unitLabel } from '@/data/measurements';
 import { Action, Feedback, Icon, Sheet, type FocusTarget, useDesign } from './ui';
 
 export function DailyHabitRow({ habit, busy, record, removeRecord, writeError, writeDetails, retry }: {
@@ -49,7 +49,7 @@ export function DailyHabitRow({ habit, busy, record, removeRecord, writeError, w
     {!measured && error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
     <Sheet visible={open} title={habit.title} disabled={busy} dirty={dirty} returnFocus={opener} onClose={() => setOpen(false)} footer={<View style={styles.toolbar}><Action icon="check" selected disabled={busy} label="Guardar realizado" onPress={() => { void save(true); }}>Realizado</Action><Action icon="clock" disabled={busy} label="Guardar pendiente" onPress={() => { void save(false); }}>Pendiente</Action></View>}>
       {habit.kind === 'quantity' && <View style={styles.fieldGroup}>
-        <Text style={styles.title}>Cantidad · {QUANTITY_UNITS[habit.unit as keyof typeof QUANTITY_UNITS]}</Text>
+        <Text style={styles.title}>Cantidad · {unitLabel(habit.unit)}</Text>
         <TextInput accessibilityLabel={`Cantidad de ${habit.title}`} value={amount} onChangeText={value => { setAmount(value); setError(null); }}
           keyboardType="decimal-pad" editable={!busy} maxLength={13} placeholder="Sin valor" placeholderTextColor={theme.colors.muted} style={styles.input} />
       </View>}

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname, resolve, basename } from 'node:path';
 import test from 'node:test';
 import { adapt, loadDataModule } from '../scripts/lib/sqlite-tools.mjs';
-const { migrateDatabase } = await loadDataModule('migrations');
+const { migrateDatabase, DATABASE_VERSION } = await loadDataModule('migrations');
 const { configureConnection } = await loadDataModule('connection');
 const habits = await loadDataModule('habits');
 const { readExportRows } = await loadDataModule('record-export');
@@ -110,7 +110,7 @@ test('CSV reproducible DEMO rows match independent SQL for combined filters and 
       }
     }
     assert.equal(JSON.stringify(sqlite.prepare('SELECT * FROM habit_entries ORDER BY id').all()),before);
-    await migrateDatabase(db); assert.equal(sqlite.prepare('PRAGMA user_version').get().user_version,6);
+    await migrateDatabase(db); assert.equal(sqlite.prepare('PRAGMA user_version').get().user_version,DATABASE_VERSION);
     assert.deepEqual(sqlite.prepare('PRAGMA foreign_key_check').all(),[]);
   } finally { sqlite.close(); assert.equal(dirname(resolve(directory)),resolve(tmpdir())); assert.match(basename(directory),/^analytics-csv-test-/); rmSync(directory,{recursive:true,force:true}); }
 });

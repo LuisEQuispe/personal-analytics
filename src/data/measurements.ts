@@ -1,17 +1,53 @@
 import { BusinessError } from './errors';
 
 export type HabitKind = 'boolean' | 'quantity' | 'duration';
-export type QuantityUnit = 'count' | 'ml' | 'km' | 'pages' | 'steps';
+// Stored identifiers are case-sensitive. Never rewrite historical unit values.
+export type QuantityUnit = string;
 export type Measurement = { kind: HabitKind; unit: QuantityUnit | 's' | null };
 export const MAX_VALUE = 999999999999;
 export const QUANTITY_UNITS: Record<QuantityUnit, string> = {
   count: 'unidades', ml: 'ml', km: 'km', pages: 'páginas', steps: 'pasos',
+  kg: 'kg', g: 'g', L: 'L', m: 'm', cm: 'cm', times: 'veces',
+  chapters: 'capítulos', exercises: 'ejercicios', lessons: 'lecciones',
 };
+export const UNIT_GROUPS = [
+  { name: 'Conteo', units: ['count', 'times', 'steps', 'exercises'] },
+  { name: 'Masa', units: ['kg', 'g'] },
+  { name: 'Volumen', units: ['ml', 'L'] },
+  { name: 'Longitud', units: ['km', 'm', 'cm'] },
+  { name: 'Lectura y aprendizaje', units: ['pages', 'chapters', 'lessons'] },
+];
+export const MAX_UNIT_LENGTH = 32;
+export const UNIT_NAMES: Record<string, string> = {
+  count: 'Unidades', times: 'Veces', steps: 'Pasos', exercises: 'Ejercicios',
+  kg: 'Kilogramos', g: 'Gramos', ml: 'Mililitros', L: 'Litros',
+  km: 'Kilómetros', m: 'Metros', cm: 'Centímetros', pages: 'Páginas', chapters: 'Capítulos', lessons: 'Lecciones',
+};
+export function unitLabel(unit: string | null): string {
+  return unit === null ? '' : Object.hasOwn(QUANTITY_UNITS, unit) ? QUANTITY_UNITS[unit] : unit;
+}
+/** Clean new input only. Known names reuse their existing identifier; custom case is significant. */
+export function normalizeQuantityUnit(input: string): string {
+  if (/[\p{C}]/u.test(input)) throw new BusinessError('La unidad no admite caracteres de control o invisibles.');
+  const value = input.trim().replace(/ +/g, ' ').normalize('NFC');
+  if (value === 's') throw new BusinessError('Para registrar segundos, selecciona Duración.');
+  if (!value || [...value].length > MAX_UNIT_LENGTH
+    || !/^[\p{L}%°][\p{L}\p{M}\p{N} ./%°²³·-]*$/u.test(value)) {
+    throw new BusinessError('Escribe una unidad de 1 a 32 caracteres: letras, números, espacios o símbolos de medida.');
+  }
+  if (Object.hasOwn(QUANTITY_UNITS, value)) return value;
+  if (value === 'l') return 'L';
+  if (value === 'mL') return 'ml';
+  const name = value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const known = Object.keys(UNIT_NAMES).find(key =>
+    UNIT_NAMES[key].normalize('NFD').replace(/\p{M}/gu, '').toLowerCase() === name);
+  return known ?? value;
+}
 export const KIND_LABELS: Record<HabitKind, string> = { boolean: 'Sí / no', quantity: 'Cantidad', duration: 'Duración' };
 
 export function validateMeasurement({ kind, unit }: Measurement): void {
   if (!(kind === 'boolean' && unit === null) && !(kind === 'duration' && unit === 's')
-    && !(kind === 'quantity' && unit !== null && Object.hasOwn(QUANTITY_UNITS, unit))) {
+    && !(kind === 'quantity' && typeof unit === 'string' && normalizeQuantityUnit(unit) === unit)) {
     throw new BusinessError('Selecciona un tipo y una unidad compatibles.');
   }
 }
@@ -46,7 +82,7 @@ export function formatValue(kind: HabitKind, unit: Measurement['unit'], value: n
   if (kind === 'boolean') return '';
   if (value === null) return 'Sin valor';
   if (kind === 'duration') return `${Math.floor(value / 60)} min ${value % 60} s`;
-  return `${quantityInput(value)} ${QUANTITY_UNITS[unit as QuantityUnit]}`;
+  return `${quantityInput(value)} ${unitLabel(unit)}`;
 }
 
 /** Means can contain fractional storage units; approximation is always explicit. */
@@ -58,5 +94,5 @@ export function formatNumericIndicator(measurement: Measurement, value: number |
     const rounded = Math.round(value * 1000) / 1000;
     return `≈ ${Math.floor(rounded / 60)} min ${decimal(rounded % 60, 3)} s`;
   }
-  return `≈ ${decimal(value / 1000, 6)} ${QUANTITY_UNITS[measurement.unit as QuantityUnit]}`;
+  return `≈ ${decimal(value / 1000, 6)} ${unitLabel(measurement.unit)}`;
 }

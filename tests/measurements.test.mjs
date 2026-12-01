@@ -6,7 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { adapt, loadDataModule } from '../scripts/lib/sqlite-tools.mjs';
 
-const { migrateDatabase } = await loadDataModule('migrations');
+const { migrateDatabase, DATABASE_VERSION } = await loadDataModule('migrations');
 const { configureConnection } = await loadDataModule('connection');
 const habits = await loadDataModule('habits');
 const { listHistory } = await loadDataModule('history');
@@ -62,7 +62,7 @@ test('v4 to v5 preserves every original column, activities, states and snapshots
     assert.equal((await db.getFirstAsync('PRAGMA user_version')).user_version, 4);
     assert.equal((await db.getAllAsync('PRAGMA table_info(habits)')).some(row => row.name === 'kind'), false);
     await migrateDatabase(db); await migrateDatabase(db);
-    assert.equal((await db.getFirstAsync('PRAGMA user_version')).user_version, 6);
+    assert.equal((await db.getFirstAsync('PRAGMA user_version')).user_version, DATABASE_VERSION);
     for (const [table, columns, original] of originals) assert.equal(JSON.stringify(await db.getAllAsync(`SELECT ${columns} FROM ${table} ORDER BY id`)), original);
     assert.deepEqual((await habits.listHabits(db, '2026-11-01')).map(h => [h.kind, h.unit, h.value, h.completed]), [['boolean', null, null, 1]]);
     assert.equal((await listHistory(db, '2026-11-02', '2026-11-03'))[0].completed, 0);

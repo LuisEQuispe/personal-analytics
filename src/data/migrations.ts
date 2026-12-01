@@ -1,8 +1,8 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-export const DATABASE_VERSION = 6;
+export const DATABASE_VERSION = 7;
 
-type MigrationDatabase = Pick<SQLiteDatabase, 'execAsync' | 'getFirstAsync' | 'withTransactionAsync'>;
+type MigrationDatabase = Pick<SQLiteDatabase, 'execAsync' | 'getFirstAsync' | 'getAllAsync' | 'withTransactionAsync'>;
 
 export async function migrateDatabase(db: MigrationDatabase, targetVersion = DATABASE_VERSION): Promise<void> {
   if (!Number.isInteger(targetVersion) || targetVersion < 1 || targetVersion > DATABASE_VERSION) throw new Error('Versión de migración inválida.');
@@ -208,5 +208,47 @@ export async function migrateDatabase(db: MigrationDatabase, targetVersion = DAT
         await db.execAsync('UPDATE app_backup SET schema_version = 6 WHERE id = 1;');
       }
     });
+    currentVersion = 6;
+  }
+  if (currentVersion >= targetVersion) return;
+  if (currentVersion === 6) {
+    // SQLite's generalized table-rebuild procedure: disable FK enforcement outside
+    // the transaction, preserve all dependent DDL/IDs, validate before committing,
+    // and restore enforcement even after rollback. No writable_schema or data conversion.
+    await db.execAsync('PRAGMA foreign_keys = OFF;');
+    try {
+      await db.withTransactionAsync(async () => {
+        const dependent = await db.getAllAsync<{ sql: string }>(`SELECT sql FROM sqlite_master
+          WHERE tbl_name IN ('habits', 'habit_entries') AND type IN ('index', 'trigger') AND sql IS NOT NULL
+          ORDER BY type, name`);
+        for (const table of ['habits', 'habit_entries']) {
+          const original = await db.getFirstAsync<{ sql: string }>('SELECT sql FROM sqlite_master WHERE type = ? AND name = ?', 'table', table);
+          const oldCheck = "unit IN ('count', 'ml', 'km', 'pages', 'steps')";
+          if (!original?.sql.includes(oldCheck)) throw new Error('Esquema de unidades inesperado; no se modifica la base.');
+          const definition = original.sql.replace(/^CREATE TABLE (?:"?)(habits|habit_entries)(?:"?)/, `CREATE TABLE ${table}_v7`)
+            .replace(oldCheck, `typeof(unit) = 'text' AND unit <> 's' AND length(unit) BETWEEN 1 AND 32
+              AND unit = trim(unit) AND instr(unit, '  ') = 0 AND instr(unit, char(0)) = 0
+              AND unit NOT GLOB ('*[' || char(1) || '-' || char(31) || char(127) || ']*')
+              AND unit NOT GLOB '*[";<>@=+\\]*' AND instr(unit, char(39)) = 0`);
+          await db.execAsync(definition);
+          await db.execAsync(`INSERT INTO ${table}_v7 SELECT * FROM ${table};`);
+        }
+        await db.execAsync(`DROP TABLE habit_entries; DROP TABLE habits;
+          ALTER TABLE habits_v7 RENAME TO habits; ALTER TABLE habit_entries_v7 RENAME TO habit_entries;`);
+        for (const object of dependent) await db.execAsync(object.sql);
+        if (await db.getFirstAsync('PRAGMA foreign_key_check')) throw new Error('Referencias inválidas; migración cancelada.');
+        const integrity = await db.getFirstAsync<{ integrity_check: string }>('PRAGMA integrity_check');
+        if (integrity?.integrity_check !== 'ok') throw new Error('Integridad inválida; migración cancelada.');
+        await db.execAsync('PRAGMA user_version = 7;');
+        if (await db.getFirstAsync("SELECT name FROM sqlite_master WHERE type='table' AND name='app_backup'")) {
+          await db.execAsync('UPDATE app_backup SET schema_version = 7 WHERE id = 1;');
+        }
+      });
+    } finally {
+      await db.execAsync('PRAGMA foreign_keys = ON;');
+    }
+    if ((await db.getFirstAsync<{ foreign_keys: number }>('PRAGMA foreign_keys'))?.foreign_keys !== 1) {
+      throw new Error('No se pudo activar la integridad referencial.');
+    }
   }
 }

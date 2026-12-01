@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { adapt, loadDataModule } from '../scripts/lib/sqlite-tools.mjs';
 const h=await loadDataModule('habits');
-const {migrateDatabase}=await loadDataModule('migrations');
+const {migrateDatabase,DATABASE_VERSION}=await loadDataModule('migrations');
 const {configureConnection}=await loadDataModule('connection');
 const {listHistory,historyState}=await loadDataModule('history');
 const {readStatistics}=await loadDataModule('statistics');
@@ -128,7 +128,7 @@ test('management: existing restored generation upgrades its manifest atomically 
  await migrateDatabase(db,5);await stampBackup(db,identity,'2026-11-29T19:00:00.000Z');
  await migrateDatabase(db);
  for(let i=0;i<2;i++){const ref=new DatabaseSync(':memory:');try{await validateBackup(db,adapt(ref),identity);}finally{ref.close();}}
- assert.equal(sql.prepare('SELECT schema_version FROM app_backup').get().schema_version,6);
+ assert.equal(sql.prepare('SELECT schema_version FROM app_backup').get().schema_version,DATABASE_VERSION);
  }finally{sql.close();}
 });
 test('management: post-operation backup, isolated restore validation and reopening preserve the new lifecycle',()=>fixture(async(db,sql)=>{

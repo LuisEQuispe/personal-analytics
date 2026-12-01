@@ -2,7 +2,7 @@
   "expo": {
     "name": "Personal Analytics",
     "slug": "personal-analytics-app",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "personalanalyticsapp",
@@ -19,7 +19,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "allowBackup": false,
-      "versionCode": 8
+      "versionCode": 9
     },
     "web": {
       "output": "single",

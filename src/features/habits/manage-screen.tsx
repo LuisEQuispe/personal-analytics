@@ -6,7 +6,8 @@ import { DAILY, frequencyLabel, WEEKDAYS } from '@/data/schedules';
 import { formatDate } from '@/data/presentation';
 import { nextLocalDate } from '@/data/dates';
 import { Screen, Action, EmptyState, Feedback, Icon, type IconName, type FocusTarget, PageTitle, Select, Sheet, useDesign } from './ui';
-import { KIND_LABELS, QUANTITY_UNITS, type HabitKind, type Measurement } from '@/data/measurements';
+import { KIND_LABELS, type HabitKind, type Measurement } from '@/data/measurements';
+import { UnitSelect } from './unit-select';
 
 type Section = 'habits' | 'categories';
 const menu: { id: Section; title: string; detail: string; icon: IconName }[] = [
@@ -141,7 +142,7 @@ export default function ManageScreen() {
         {!categoryTab && <>
           <Select label="Tipo de registro" value={kind} disabled={model.busy || measurementLocked} options={Object.entries(KIND_LABELS).map(([value, label]) => ({ value, label }))}
             onChange={value => { setKind(value as HabitKind); setUnit('count'); }} />
-          {kind === 'quantity' && <Select label="Unidad" value={unit ?? 'count'} disabled={model.busy || measurementLocked} options={Object.entries(QUANTITY_UNITS).map(([value, label]) => ({ value, label }))} onChange={value => setUnit(value as Measurement['unit'])} />}
+          {kind === 'quantity' && <UnitSelect value={unit ?? 'count'} disabled={model.busy || measurementLocked} existing={model.habits.filter(habit => habit.kind === 'quantity' && habit.unit !== null).map(habit => habit.unit!)} onChange={setUnit} />}
           {measurementLocked && <Text style={styles.muted}>Tipo y unidad protegidos porque ya existen registros.</Text>}
           <Select label="Categoría" value={String(category?.id ?? '')} disabled={model.busy} options={model.categories.map(item => ({ value: String(item.id), label: item.name }))} onChange={value => setCategoryId(Number(value))} />
           {!model.categories.length && <Text style={styles.error}>Crea primero una categoría desde Gestión.</Text>}

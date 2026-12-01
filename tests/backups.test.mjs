@@ -6,7 +6,7 @@ import { join, dirname, basename, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { adapt, loadDataModule } from '../scripts/lib/sqlite-tools.mjs';
-const { migrateDatabase }=await loadDataModule('migrations');
+const { migrateDatabase, DATABASE_VERSION }=await loadDataModule('migrations');
 const { stampBackup, validateBackup, upgradeBackupCopy, BACKUP_APP_ID }=await loadDataModule('backup-validation');
 const { initializeControl, readPointer, commitPointer }=await loadDataModule('backup-control');
 const { restoreGeneration }=await loadDataModule('restore-generation');
@@ -51,7 +51,7 @@ test('backup validates exact application identity, schema and future versions be
  const sql=new DatabaseSync(':memory:');try{const db=await fixture(sql);
  await assert.rejects(verify(db),/identificado/);await stampBackup(db,identity,timestamp);await verify(db);
  await assert.rejects(verify(db,{mode:'demo',target:demoDatabaseName(DEFAULT_DEMO)}),/ajeno/);
- sql.exec('PRAGMA user_version=7');await assert.rejects(verify(db),/futura/);sql.exec('PRAGMA user_version=6');
+ sql.exec(`PRAGMA user_version=${DATABASE_VERSION+1}`);await assert.rejects(verify(db),/futura/);sql.exec('PRAGMA user_version=6');
  sql.exec('PRAGMA application_id=12');await assert.rejects(verify(db),/identificado/);sql.exec(`PRAGMA application_id=${BACKUP_APP_ID}`);
  sql.exec('CREATE VIEW untrusted AS SELECT 1');await assert.rejects(verify(db),/estructura/);sql.exec('DROP VIEW untrusted');
  sql.exec('DROP INDEX entries_date');await assert.rejects(verify(db),/estructura/);
@@ -79,7 +79,7 @@ test('business verification rejects FK orphans, disabled checks, overlaps, misma
 test('supported old backups migrate only the isolated copy and preserve legacy activities and records',async()=>directory(async dir=>{
  for(const version of [1,2,3,4,5]){const original=new DatabaseSync(join(dir,`source-${version}.db`));const filename=join(dir,`copy-${version}.db`);
  try{const db=await fixture(original,version);await stampBackup(db,identity,timestamp);await backup(original,filename);const copy=new DatabaseSync(filename);
- try{const summary=await upgradeBackupCopy(adapt(copy),identity,()=>verify(adapt(copy)));assert.equal(summary.sourceVersion,version);assert.equal(copy.prepare('PRAGMA user_version').get().user_version,6);assert.equal(copy.prepare('SELECT title FROM activities').get().title,'Ficticia conservada');assert.equal(original.prepare('PRAGMA user_version').get().user_version,version);}finally{copy.close();}
+ try{const summary=await upgradeBackupCopy(adapt(copy),identity,()=>verify(adapt(copy)));assert.equal(summary.sourceVersion,version);assert.equal(copy.prepare('PRAGMA user_version').get().user_version,DATABASE_VERSION);assert.equal(copy.prepare('SELECT title FROM activities').get().title,'Ficticia conservada');assert.equal(original.prepare('PRAGMA user_version').get().user_version,version);}finally{copy.close();}
  }finally{original.close();}}
 }));
 
