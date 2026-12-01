@@ -33,6 +33,7 @@ Captured from the isolated Android QA release using fictional records, not the p
 <img src="docs/screenshots/statistics.png" width="170" alt="Statistics: descriptive indicators and chart" />
 <img src="docs/screenshots/management.png" width="170" alt="Management: contextual habit actions" />
 <img src="docs/screenshots/settings.png" width="170" alt="Settings: appearance and local data tools" />
+<img src="docs/screenshots/unit-selector.png" width="170" alt="Quantity unit selector: grouped units and search" />
 </p>
 
 The screenshots are a static product demonstration. No hosted service or fabricated interactive demo is provided.

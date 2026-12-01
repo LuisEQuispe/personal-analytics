@@ -20,7 +20,7 @@ El catálogo y su validación viven en data/measurements.ts; UnitSelect solo pre
 
 Los CHECK de 5/6 enumeraban cinco unidades. La migración 7 reconstruye exclusivamente habits/habit_entries mediante el procedimiento general de SQLite: FK temporalmente OFF fuera de la transacción exclusiva de inicialización/candidata, copia exacta de columnas/IDs, conservación/recreación de índices y triggers y comprobaciones FK/integridad antes del commit. Ante un fallo, rollback de DDL/datos/metadatos; FK ON en finally. No se usa writable_schema, no se elimina historia, no se convierte un valor y no se añade un registro. El manifiesto de una generación restaurada avanza atómicamente a 7.
 
-Se admiten respaldos anteriores 1–6 tras validación y migración solo en copia aislada. Un binario 1.0.3 no puede abrir una base 7: no hacer downgrade sobre sus datos. La recuperación anterior requiere su respaldo anterior compatible; se conservan APK, tags y copias. La app personal continúa en 1.0.3/esquema6 hasta autorización independiente.
+Se admiten respaldos anteriores 1–6 tras validación y migración solo en copia aislada. Un binario 1.0.3 no puede abrir una base 7: no hacer downgrade sobre sus datos. La recuperación anterior requiere su respaldo anterior compatible; se conservan APK, tags y copias. La actualización nativa a 1.0.4/esquema7 se verificó mediante copias consistentes antes/después, sin cambios en las filas de negocio.
 
 Fuentes aplicadas: [Expo SQLite SDK58](https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/) y [procedimiento general ALTER TABLE de SQLite](https://www.sqlite.org/lang_altertable.html#otheralter).
 

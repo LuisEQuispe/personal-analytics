@@ -1,6 +1,6 @@
 # Producto
 
-## Alcance vigente: v1.0.3
+## Alcance vigente: v1.0.4
 
 Aplicación Android para uso cotidiano, mobile-first, offline y privada. Almacenamiento local, costo operativo cero y arquitectura mantenible. Cuatro pestañas: Hoy, Historial, Estadísticas y Gestión; Ajustes independiente.
 

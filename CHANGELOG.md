@@ -1,13 +1,13 @@
 # Changelog
 
-## 1.0.4 — prepared locally
+## 1.0.4
 
 - Add mass, volume, length and counting/learning units, plus validated custom units. Keep all existing stored identifiers.
 - Provide a compact grouped/searchable unit selector, reuse existing custom units and retain measurement locks.
 - Increment business schema to 7 because schema 6 hard-coded five quantity units. Rebuild only the two affected tables atomically, preserving rows/IDs, dependent indexes/triggers, foreign keys and backup metadata. Never convert values or rewrite historical units.
 - Keep quantity precision, zero/NULL/no-entry distinctions, boolean/duration behavior, statistics, CSV and protected backup/restore contracts. Schema 1–6 backups remain supported; schema 7 requires version 1.0.4 or newer.
 - Preserve 124 tests and add six unit, migration, rollback, analytical, export and backup regressions. No new dependencies.
-- Not published or installed in the personal application pending authorization.
+- Native update validated with consistent pre/post backups and exact business-row preservation. Isolated Android QA verified new units, precision, history, analytics, CSV and backup/restore.
 
 ## 1.0.3
 

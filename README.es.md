@@ -33,6 +33,7 @@ Obtenidas del release Android de QA aislado con registros ficticios, nunca de la
 <img src="docs/screenshots/statistics.png" width="170" alt="Estadísticas: indicadores y gráfico" />
 <img src="docs/screenshots/management.png" width="170" alt="Gestión: acciones contextuales de hábitos" />
 <img src="docs/screenshots/settings.png" width="170" alt="Ajustes: apariencia y herramientas locales" />
+<img src="docs/screenshots/unit-selector.png" width="170" alt="Selector de unidades: grupos y búsqueda" />
 </p>
 
 Las capturas son una demostración estática del producto. No se ofrece un servicio alojado ni una demo interactiva simulada.
