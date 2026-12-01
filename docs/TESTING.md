@@ -14,7 +14,7 @@ npx.cmd expo install --check
 npm.cmd audit --json
 ```
 
-The current suite has **124 tests**: all 119 previous tests plus five maintenance regressions covering profile combinations, early failures, stale native/APK identities, same-mode recovery pointers and preventive-copy failures. Coverage includes migrations 1–6, reference integrity, precision, lifecycle/history, independent analytical oracles, CSV, files, recovery and persistence. An independent external review reported 117 passing tests and two packaging checks not run because of its environment; this is distinct from the 119-test GitHub run and current local suite.
+The current suite has **130 tests**: all 124 previous tests plus six quantity-unit regressions. The previous maintenance regressions cover profile combinations, early failures, stale native/APK identities, same-mode recovery pointers and preventive-copy failures. Coverage includes migrations 1–7, reference integrity, precision, lifecycle/history, independent analytical oracles, CSV, files, recovery and persistence. An independent external review reported 117 passing tests and two packaging checks not run because of its environment; this is distinct from the 119-test GitHub run and current local suite.
 
 ## Native profiles
 
@@ -47,7 +47,7 @@ USB requires exactly one authorized physical device (ADB state device). No devic
 
 The helper invokes Gradle’s generated wrapper JAR directly with Java, preserving its default JVM memory options and avoiding shell interpretation of paths. JAVA_OPTS/GRADLE_OPTS shell strings are not parsed; use explicit Gradle configuration instead. Both builds preserve/compare the local signing key and run non-clean Expo CNG before compiling. They verify generated applicationId/version and aapt2's actual APK package/version. They never blindly reuse another profile's native directory. An exclusive .expo/android-build.lock prevents concurrent builds; after a crash, inspect the recorded PID and running Gradle/Node processes before manually removing only a confirmed stale lock. Never use --clean to solve a signing or profile error. Never uninstall or clear production storage.
 
-Versioned artifacts are .expo/apk/personal-analytics-normal-v1.0.3-release.apk and the equivalent internal-test artifact. Existing different artifacts are retained rather than overwritten. Release includes JavaScript/assets and needs no Metro. USB debug requires Metro; Expo Go/web remain supplementary. Build profiles must run sequentially. Verify signatures against the installed/previous APK before an authorized update; a checkout without the original key cannot update that installation.
+Versioned artifacts are .expo/apk/personal-analytics-normal-v1.0.4-release.apk and the equivalent internal-test artifact. Existing different artifacts are retained rather than overwritten. Release includes JavaScript/assets and needs no Metro. USB debug requires Metro; Expo Go/web remain supplementary. Build profiles must run sequentially. Verify signatures against the installed/previous APK before an authorized update; a checkout without the original key cannot update that installation.
 
 ## Bundle and synthetic data checks
 
@@ -84,3 +84,15 @@ The published 1.0.2 [quality run](https://github.com/LuisEQuispe/personal-analyt
 The [1.0.3 quality run](https://github.com/LuisEQuispe/personal-analytics/actions/runs/46341741233) passed installation, types, lint and 124 tests. A separate official CodeQL workflow performs JavaScript/TypeScript analysis for public repositories, build-mode none, standard queries and job-scoped security-events write. Its first successful execution identified an environment-path shell warning in the local Android helper. The helper now invokes the same Gradle wrapper JAR directly with Java and separate arguments, without cmd.exe; no application code or APK changed. Remote results apply only to commits that have actually run. No paid service or extra project dependency is required.
 
 Real Android screenshots with fictional records are retained in [screenshots](screenshots/README.md). No new production installation or physical acceptance is claimed. Complete TalkBack navigation, enlarged-text coverage, provider diversity, physical space exhaustion and arbitrary interruptions remain unconfirmed. Node assertions, bundles, native compilation and physical operation are separate evidence categories. See [Security](../SECURITY.md) and [Changelog](../CHANGELOG.md).
+
+## v1.0.4 regression scope
+
+Six new tests cover known/custom identifiers, whitespace/NFC and case-sensitive symbols, invalid input, exact row/ID/index/trigger preservation in 6→7, injected DDL rollback and FK restoration, historical unit locks, numerical precision, zero/NULL/missing, independent SQL aggregates, CSV snapshots, consistent WAL backup, reopening, isolated restore, old schema6 backups and rejection of malformed custom identifiers. The 124 existing tests remain; only hard-coded current/future-schema expectations follow DATABASE_VERSION now. Schema1–6 backups remain readable; do not downgrade a schema7 database to 1.0.3. No personal database is used for destructive tests.
+
+Physical QA must use com.personalanalytics.internaltest only: choose kg and custom units, cancel/confirm, create and record zero/decimal/blank, inspect history/statistics/CSV, save a verified external backup and reopen. Check unit selection locks once entries exist and both themes, text scaling and keyboard. Production installation and GitHub publication require separate authorization. Native evidence and APK validation are recorded in PROJECT_STATUS; unexecuted cases remain pending.
+
+### v1.0.4 local validation
+
+130/130 tests, TypeScript, ESLint and Expo Doctor 20/20 passed. Normal and isolated internal release APKs 1.0.4/code9 compiled sequentially. Package/version, signing compatibility and SHA-256 were checked. The normal bundled measurement/migration/backup sources match the working source and exclude the synthetic generator. No dependencies were changed. Existing 1.0.3 artifacts and recovery tags are retained.
+
+Physical acceptance of the new controls, mobile layouts, both themes, keyboard, TalkBack, recording and native file workflows remains pending. Automated checks and compilation do not establish physical acceptance. This version is prepared locally; publication and production installation require separate authorization. Remote CI/CodeQL evidence remains for version 1.0.3.

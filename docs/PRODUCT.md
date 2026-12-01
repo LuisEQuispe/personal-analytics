@@ -12,6 +12,10 @@ Aplicación Android para uso cotidiano, mobile-first, offline y privada. Almacen
 - Calendario e historial filtrable, estadísticas descriptivas y análisis individual, gráficos/series/mapas de calor. Sin puntuaciones, rankings, metas, rachas ni predicciones.
 - Exportación de entradas reales a CSV, guardar/compartir separados; respaldo SQLite consistente y restauración protegida. Apariencia persistente del sistema/clara/oscura.
 
+## Unidades cuantitativas
+
+Se conservan count/ml/km/pages/steps. Se añaden kg, g, L, m, cm, veces, capítulos, ejercicios y lecciones, con selección agrupada, búsqueda y unidades personalizadas reutilizables. Los nombres nuevos admiten 1–32 caracteres; se recortan espacios externos, se comprimen espacios ASCII y se aplica NFC solo a la entrada nueva. Se rechazan controles/invisibles, fórmulas, comillas y caracteres ajenos a nombres o símbolos de medida. Los nombres del catálogo reutilizan su identificador; l y mL reutilizan L y ml. Los símbolos personalizados conservan mayúsculas (MPa ≠ mPa); no se infieren equivalencias ni conversiones. Segundos s siguen reservados a Duración.
+
 ## Calidad y límites
 
 Interfaz concisa, iconos Feather, tokens semánticos, listas compactas y divulgación contextual. Controles >=48dp, contraste, etiquetas accesibles y texto escalable; se respetan la fuente y preferencias del teléfono. No se convierte accesibilidad en una página informativa. Las pruebas completas no ejecutadas permanecen pendientes.
@@ -26,4 +30,4 @@ El alcance funcional está cerrado para uso personal. Solo mantenimiento y mejor
 
 Contratos técnicos en [ARCHITECTURE.md](ARCHITECTURE.md).
 
-Los builds con datos ficticios requieren el perfil interno completo y nunca utilizan el paquete normal. Esta actualización no cambia las funciones cotidianas ni el esquema 6.
+Los builds con datos ficticios requieren el perfil interno completo y nunca utilizan el paquete normal. v1.0.4 amplía las unidades por una necesidad de uso real; no añade tipos de registros ni análisis avanzado.

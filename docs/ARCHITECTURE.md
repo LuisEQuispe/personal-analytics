@@ -6,13 +6,23 @@ React Native0.88.1, React19.3, Expo58.1.0/SDK58, TypeScript6, Expo Router y expo
 
 Tokens/temas en features/habits/design-tokens.ts; componentes comunes en ui.tsx. Pantallas Hoy/Gestión/Historial usan filas compactas; tarjetas para grupos/indicadores, no para toda acción. Feather y react-native-svg existentes. Se conserva la fuente del sistema y el escalado; áreas táctiles mínimas48dp. Los gráficos tienen unidades, leyendas y alternativas textuales, sin interpolar datos ausentes.
 
-## Esquema6 y fechas
+## Esquema7 y fechas
 
-Migraciones incrementales1–6 conservadas. Activities legado permanece sin conversión automática. Categories → habits; habit_entries guarda unicidad(habit_id,local_date), estado, valor y snapshots de título/categoría/tipo/unidad. FK RESTRICT activadas/verificadas por conexión. Habit_schedules tiene vigencias semiabiertas, máscara semanal1–127 y triggers contra solapamientos. Habit_inactive_periods conserva intervalos de inactividad al reactivar, sin cambiar frecuencias ni borrar historia.
+Migraciones incrementales1–6 conservadas sin reescribirlas; se añade 6→7. Activities legado permanece sin conversión automática. Categories → habits; habit_entries guarda unicidad(habit_id,local_date), estado, valor y snapshots de título/categoría/tipo/unidad. FK RESTRICT activadas/verificadas por conexión. Habit_schedules tiene vigencias semiabiertas, máscara semanal1–127 y triggers contra solapamientos. Habit_inactive_periods conserva intervalos de inactividad al reactivar, sin cambiar frecuencias ni borrar historia.
 
 Fechas civiles locales ISO independientes de marcas temporales UTC. Creación/archivado locales acreditados delimitan historia; el archivado incluye su día, una reactivación posterior registra inactividad desde el día siguiente hasta hoy exclusivo. Mismo día: sin intervalo. Legado sin fecha local: desconocido, no se deduce de UTC. Entradas reales tienen prioridad en consultas; sin snapshot se identifica el nombre actual, nunca se inventan nombres/categorías pasados.
 
 Cantidad: entero de milésimas de unidad; duración: segundos enteros. Cero, NULL y ausencia de fila son distintos. Tipos/unidades históricos no se alteran mientras haya entradas. Cambiar estado conserva valor salvo edición explícita. Hoy corrige/retira solo la fecha actual; la interfaz histórica sigue siendo de consulta.
+
+## Unidades y migración 7
+
+El catálogo y su validación viven en data/measurements.ts; UnitSelect solo presenta grupos, búsqueda y entrada contextual. No hay tabla extra de unidades: la UI reutiliza identificadores únicos de los hábitos ya cargados. El repositorio valida la representación canónica, SQL parametrizado conserva el texto y los snapshots se bloquean con registros. Letras Unicode, números y símbolos de medida limitados; NFC/espacios se aplican solo a entradas nuevas, nunca a filas históricas. Se distingue el caso de símbolos personalizados. Validar un respaldo 7 comprueba también el contrato Unicode/canónico de tipos/unidades. SQLite impone tipo/longitud, espacios, controles y caracteres peligrosos; no implementa expresiones regulares Unicode.
+
+Los CHECK de 5/6 enumeraban cinco unidades. La migración 7 reconstruye exclusivamente habits/habit_entries mediante el procedimiento general de SQLite: FK temporalmente OFF fuera de la transacción exclusiva de inicialización/candidata, copia exacta de columnas/IDs, conservación/recreación de índices y triggers y comprobaciones FK/integridad antes del commit. Ante un fallo, rollback de DDL/datos/metadatos; FK ON en finally. No se usa writable_schema, no se elimina historia, no se convierte un valor y no se añade un registro. El manifiesto de una generación restaurada avanza atómicamente a 7.
+
+Se admiten respaldos anteriores 1–6 tras validación y migración solo en copia aislada. Un binario 1.0.3 no puede abrir una base 7: no hacer downgrade sobre sus datos. La recuperación anterior requiere su respaldo anterior compatible; se conservan APK, tags y copias. La app personal continúa en 1.0.3/esquema6 hasta autorización independiente.
+
+Fuentes aplicadas: [Expo SQLite SDK58](https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/) y [procedimiento general ALTER TABLE de SQLite](https://www.sqlite.org/lang_altertable.html#otheralter).
 
 ## Escrituras, concurrencia y lecturas
 
@@ -46,13 +56,13 @@ SQLite.defaultDatabaseDirectory nativo Android es ruta absoluta; FileSystem requ
 
 ## Producción y herramientas
 
-com.personalanalytics.app, versión 1.0.3/code 8, misma firma local. EXPO_PUBLIC_DEMO=0: Metro sustituye exclusivamente el generador por una guarda sin acceso a almacenamiento. Sin controles DEMO de producción. Apariencia fuera de negocio, en KV separado por modo; no cambia esquema ni restaura preferencias al reemplazar hábitos.
+com.personalanalytics.app, versión 1.0.4/code 9, misma firma local. EXPO_PUBLIC_DEMO=0: Metro sustituye exclusivamente el generador por una guarda sin acceso a almacenamiento. Sin controles DEMO de producción. Apariencia fuera de negocio, en KV separado por modo; no cambia esquema ni restaura preferencias al reemplazar hábitos.
 
 QA explícita: PAA_INTERNAL_TEST=1 y EXPO_PUBLIC_DEMO=1 genera com.personalanalytics.internaltest, con sandbox/URI propios. Datos/pruebas/fixture reproducible quedan en el repositorio. Builds comparten carpeta nativa: no ejecutar ambos simultáneamente. CNG/config plugins, clave preservada/comparada, sin edición manual nativa. Firma local de prueba, no publicación en tiendas. Recursos editables originales en assets/brand, generación PNG con herramientas Windows existentes.
 
 Referencias aplicadas: [Expo SDK58](https://docs.expo.dev/versions/v58.0.0/), [SQLite](https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/), [planificador SQLite](https://www.sqlite.org/queryplanner.html), [rendimiento RN](https://reactnative.dev/docs/performance), [listas RN](https://reactnative.dev/docs/optimizing-flatlist-configuration), [estructura Android](https://developer.android.com/design/ui/mobile/guides/layout-and-content/content-structure), [navegación](https://developer.android.com/design/ui/mobile/guides/layout-and-content/layout-and-nav-patterns), [divulgación progresiva](https://www.nngroup.com/articles/progressive-disclosure/) y [minimalismo](https://www.nngroup.com/articles/aesthetic-minimalist-design/). Material3 requiere JavaScript; las guías Android accesibles complementan esa referencia sin copiar recursos de otras aplicaciones.
 
-## Diagrams verified against schema 6
+## Diagrams verified against schema 7
 
 The route → screen → hook → repository boundary is shown in the README. These diagrams describe business relationships and native recovery, not remote services.
 

@@ -8,11 +8,12 @@
 
 Comprender la rutina resulta más sencillo cuando registros, contexto e historial permanecen juntos. Personal Analytics facilita registrar el día y consultar calendarios, gráficos y CSV sin cuentas, servidores, sincronización ni puntuaciones personales.
 
-**Versión 1.0.3 · lanzamiento personal local · mantenimiento correctivo.** La interfaz está en español. Proyecto de portafolio de Ingeniería de Sistemas e Informática desarrollado iterativamente con asistencia de IA y comprobaciones automatizadas; la aceptación física se registra por separado y no se deduce de las pruebas.
+**Versión 1.0.4 · lanzamiento personal local · mantenimiento correctivo.** La interfaz está en español. Proyecto de portafolio de Ingeniería de Sistemas e Informática desarrollado iterativamente con asistencia de IA y comprobaciones automatizadas; la aceptación física se registra por separado y no se deduce de las pruebas.
 
 ## Producto
 
 - Hábitos booleanos, cantidades y duraciones organizados por categorías.
+- Unidades agrupadas y buscables, catálogo ampliado y nombres personalizados; sin convertir mediciones históricas.
 - Frecuencia diaria o por días de la semana con vigencias históricas; los cambios empiezan mañana.
 - Registro, corrección y retirada de entradas de hoy; cero, NULL y ausencia de registro siguen siendo distintos.
 - Edición, archivado, reactivación, búsqueda y eliminación definitiva confirmada.
@@ -51,7 +52,7 @@ flowchart LR
     F --> L[Selector nativo o menú Compartir]
 ```
 
-El esquema de negocio **6** utiliza categorías, hábitos, entradas, vigencias de frecuencia e intervalos de inactividad. Las cantidades se representan en milésimas enteras y las duraciones en segundos. Las fechas civiles locales y las marcas UTC tienen significados distintos. Claves foráneas, unicidad hábito/fecha, migraciones incrementales, transacciones y snapshots protegen los datos. Se conserva la tabla de actividades anterior, sin convertirla ni borrarla.
+El esquema de negocio **7** utiliza categorías, hábitos, entradas, vigencias de frecuencia e intervalos de inactividad. Las cantidades se representan en milésimas enteras y las duraciones en segundos. Las fechas civiles locales y las marcas UTC tienen significados distintos. Claves foráneas, unicidad hábito/fecha, migraciones incrementales, transacciones y snapshots protegen los datos. Se conserva la tabla de actividades anterior, sin convertirla ni borrarla.
 
 Después de instalar, el funcionamiento es local. SQLite Backup API evita copiar una base abierta en WAL. Restaurar valida una candidata aislada, crea una preventiva verificada y coordina conexiones y recuperación. Las preferencias permanecen separadas de los respaldos de negocio. Consulta los [diagramas del esquema y recuperación](docs/ARCHITECTURE.md).
 
@@ -80,7 +81,7 @@ npx.cmd expo-doctor
 npx.cmd expo install --check
 ```
 
-En otras terminales usa `npm`/`npx` sin `.cmd`. Estas comprobaciones no necesitan credenciales ni archivos privados. Conserva el lockfile y no fuerces correcciones de auditoría. La suite actual contiene **124 pruebas** (119 conservadas y cinco regresiones de mantenimiento), con SQLite aislado y sin datos personales. El [workflow de calidad](.github/workflows/checks.yml) se ejecuta con push a main, pull requests dirigidas a main y manualmente. La [ejecución de calidad de 1.0.3](https://github.com/LuisEQuispe/personal-analytics/actions/runs/46341741233) aprobó 124 pruebas, instalación, tipos y lint. Actions registra los resultados por commit. Consulta [Pruebas](docs/TESTING.md).
+En otras terminales usa `npm`/`npx` sin `.cmd`. Estas comprobaciones no necesitan credenciales ni archivos privados. Conserva el lockfile y no fuerces correcciones de auditoría. La suite actual contiene **130 pruebas** (124 conservadas y seis regresiones de unidades/migración), con SQLite aislado y sin datos personales. El [workflow de calidad](.github/workflows/checks.yml) se ejecuta con push a main, pull requests dirigidas a main y manualmente. La [ejecución de calidad de 1.0.3](https://github.com/LuisEQuispe/personal-analytics/actions/runs/46341741233) aprobó 124 pruebas, instalación, tipos y lint. Actions registra los resultados por commit. Consulta [Pruebas](docs/TESTING.md).
 
 ### Android
 
@@ -94,7 +95,7 @@ $env:PAA_INTERNAL_TEST="0"
 npm.cmd run build:apk
 ```
 
-El desarrollo USB usa Metro. El release se genera en `.expo/apk/personal-analytics-normal-v1.0.3-release.apk`; los APK no se incluyen en Git. El helper actual está orientado a Windows/ARM64 y conserva su clave local. Una copia nueva puede generar su propia firma de prueba, pero **no actualizar una instalación existente sin su clave de firma compatible**. No desinstales producción ni borres almacenamiento para eludir una incompatibilidad de firma. Utiliza otro dispositivo/emulador o el paquete QA aislado.
+El desarrollo USB usa Metro. El release se genera en `.expo/apk/personal-analytics-normal-v1.0.4-release.apk`; los APK no se incluyen en Git. El helper actual está orientado a Windows/ARM64 y conserva su clave local. Una copia nueva puede generar su propia firma de prueba, pero **no actualizar una instalación existente sin su clave de firma compatible**. No desinstales producción ni borres almacenamiento para eludir una incompatibilidad de firma. Utiliza otro dispositivo/emulador o el paquete QA aislado.
 
 Expo Go y web son complementarios. `npm.cmd run web` inicia la vista previa; SQLite web requiere WASM y las cabeceras de aislamiento configuradas. Navegador y Android tienen almacenamiento independiente. La aceptación de respaldo/restauración nativos requiere Android.
 

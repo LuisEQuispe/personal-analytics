@@ -8,11 +8,12 @@
 
 Personal routines are easier to understand when records, context and history stay together. Personal Analytics supports quick daily recording and makes existing data readable through calendars, charts and CSV—without accounts, servers, synchronization or personal scores.
 
-**Version 1.0.3 · personal local release · corrective maintenance.** The interface is in Spanish. This is a Systems and Informatics Engineering portfolio project developed iteratively with AI-assisted coding and automated checks; physical acceptance is reported separately, not inferred from tests.
+**Version 1.0.4 · personal local release · corrective maintenance.** The interface is in Spanish. This is a Systems and Informatics Engineering portfolio project developed iteratively with AI-assisted coding and automated checks; physical acceptance is reported separately, not inferred from tests.
 
 ## Product
 
 - Boolean, quantity and duration habits, organized by category.
+- Grouped, searchable quantity units with custom names; historical identifiers and precision preserved.
 - Daily or weekday schedules with historical validity; frequency changes start tomorrow.
 - Quick recording, correction and removal of today's entries; zero, NULL and no entry stay distinct.
 - Editing, archiving, reactivation, search and confirmed permanent deletion.
@@ -51,7 +52,7 @@ flowchart LR
     F --> L[Native file picker or share sheet]
 ```
 
-Business schema **6** uses categories, habits, entries, schedule validity and inactivity intervals. Integer thousandths represent quantities; seconds represent durations. Local civil dates and UTC timestamps have separate meanings. Foreign keys, unique habit/date entries, incremental migrations, transactions and historical snapshots protect data. The legacy activities table is retained, not converted or deleted.
+Business schema **7** uses categories, habits, entries, schedule validity and inactivity intervals. Integer thousandths represent quantities; seconds represent durations. Local civil dates and UTC timestamps have separate meanings. Foreign keys, unique habit/date entries, incremental migrations, transactions and historical snapshots protect data. The legacy activities table is retained, not converted or deleted.
 
 The app works locally after installation. Backup API snapshots avoid copying an open WAL database. Restore validates an isolated candidate, creates a verified preventive copy and coordinates connection replacement/recovery. Preferences are stored separately from business backups. See the [schema and recovery diagrams](docs/ARCHITECTURE.md).
 
@@ -80,7 +81,7 @@ npx.cmd expo-doctor
 npx.cmd expo install --check
 ```
 
-On other shells use `npm`/`npx` without `.cmd`. No credentials or private files are needed for these checks. Keep the lockfile; do not run forced audit fixes. The current suite contains **124 tests** (119 preserved and five maintenance regressions). Tests use isolated SQLite fixtures, not personal data. The [quality workflow](.github/workflows/checks.yml) runs on pushes to main, pull requests targeting main and manual dispatch. The published [1.0.3 quality run](https://github.com/LuisEQuispe/personal-analytics/actions/runs/46341741233) passed all 124 tests, installation, types and lint. Actions records results for each published commit. See [Testing](docs/TESTING.md).
+On other shells use `npm`/`npx` without `.cmd`. No credentials or private files are needed for these checks. Keep the lockfile; do not run forced audit fixes. The current suite contains **130 tests** (124 preserved and six unit/migration regressions). Tests use isolated SQLite fixtures, not personal data. The [quality workflow](.github/workflows/checks.yml) runs on pushes to main, pull requests targeting main and manual dispatch. The published [1.0.3 quality run](https://github.com/LuisEQuispe/personal-analytics/actions/runs/46341741233) passed all 124 tests, installation, types and lint. Actions records results for each published commit. See [Testing](docs/TESTING.md).
 
 ### Android
 
@@ -94,7 +95,7 @@ $env:PAA_INTERNAL_TEST="0"
 npm.cmd run build:apk
 ```
 
-USB development uses Metro. The release APK is generated at `.expo/apk/personal-analytics-normal-v1.0.3-release.apk`; APKs are intentionally not committed. The existing build helper targets Windows/ARM64 and preserves its local signing key. A new checkout can produce its own test-signed build, but **cannot update an existing installation without its compatible signing key**. Never clear storage or uninstall production to bypass a signature mismatch. Use another device/emulator or the isolated QA package.
+USB development uses Metro. The release APK is generated at `.expo/apk/personal-analytics-normal-v1.0.4-release.apk`; APKs are intentionally not committed. The existing build helper targets Windows/ARM64 and preserves its local signing key. A new checkout can produce its own test-signed build, but **cannot update an existing installation without its compatible signing key**. Never clear storage or uninstall production to bypass a signature mismatch. Use another device/emulator or the isolated QA package.
 
 Expo Go and web are supplementary. `npm.cmd run web` starts the preview; SQLite web needs the configured WASM and isolation headers. Browser and Android stores are independent. Native backup/restore acceptance requires Android.
 
