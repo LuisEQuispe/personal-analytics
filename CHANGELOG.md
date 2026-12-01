@@ -9,6 +9,8 @@
 - Preserve 124 tests and add six unit, migration, rollback, analytical, export and backup regressions. No new dependencies.
 - Native update validated with consistent pre/post backups and exact business-row preservation. Isolated Android QA verified new units, precision, history, analytics, CSV and backup/restore.
 
+- Resolve the newly surfaced Windows cross-spawn advisory with the compatible transitive 7.1.2 lockfile fix; direct/native dependencies and the installed APK are unchanged.
+
 ## 1.0.3
 
 - Reject incomplete DEMO/native profiles; all synthetic builds use the internal Android package.

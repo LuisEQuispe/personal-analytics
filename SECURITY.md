@@ -18,6 +18,12 @@ The locked SDK 58 tree reports **three moderate package records for one advisory
 
 The official [minimatch 11.0.1 fix](https://github.com/isaacs/minimatch/releases/tag/v11.0.1) is outside fingerprint's ^10.2.6 range. No official SDK 58-compatible resolution was identified. Keep the stable lockfile, avoid untrusted project configurations and reevaluate compatible upstream fixes. Do not use forced audit fixes or incompatible overrides. Package counts do not represent distinct vulnerabilities, and this review is not a guarantee against unknown issues.
 
+## v1.0.4 publication security follow-up
+
+On 2026-12-01 GitHub surfaced [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), classified critical in its reviewed database. The [maintainer advisory](https://github.com/moxystudio/node-cross-spawn/security/advisories/GHSA-ghv9-86vm-4v8m) describes command injection when untrusted arguments reach Windows batch files. This is Node development tooling through ESLint, Expo image/spawn utilities and the CLI debugger tree; cross-spawn is absent from the inspected normal Android source map. The Android application does not spawn these tools. This distinction does not dismiss the developer-machine risk.
+
+Only the locked transitive cross-spawn entry changed, from 7.0.6 to **7.1.2**, within all existing ^7.0.6 ranges. No package.json dependency, Expo version, native library, business code or APK changed; no override or forced audit fix was used. The official fix starts at [7.1.0](https://github.com/moxystudio/node-cross-spawn/releases/tag/v7.1.0); [7.1.2](https://github.com/moxystudio/node-cross-spawn/releases/tag/v7.1.2) also corrects batch PATH handling needed by Windows tooling. Node >=8 and the existing subdependency ranges remain compatible. Windows npm.cmd/executable smoke checks passed. Types, lint, 130 tests and Doctor20/20 passed again. The fresh npm audit reports **three moderate records for the one minimatch advisory, zero high/critical**. No application rebuild is needed for a Node-only tool absent from its bundle. CI performs a fresh locked install for the published commit. Minimize untrusted command/configuration inputs and retain upstream monitoring; old installed development trees should be refreshed from the corrected lockfile.
+
 ## Reporting
 
 Use a hosting platform's private security reporting feature if available. Do not disclose credentials, personal records or exploitable private details in public issues. No dedicated response channel or response-time commitment is provided.
